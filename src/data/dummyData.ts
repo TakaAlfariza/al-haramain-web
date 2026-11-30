@@ -217,7 +217,7 @@ export const parcelsData: Parcel[] = [
     id: "00002",
     name: "Paket Madinah",
     slug: "paket-madinah",
-    label: "Favorit Jamaah",
+    label: "Favorit Pembeli",
     description: "Kombinasi kurma sukari premium, air zamzam botol, dan camilan pilihan khas kota Nabi.",
     imageUrl: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=600&q=80",
     price: 250000,
@@ -425,7 +425,7 @@ export const testimonialsData: Testimonial[] = [
   {
     id: "00001",
     customerName: "Hj. Fatimah Zahra",
-    location: "Jamaah Haji Jakarta",
+    location: "Jakarta",
     message:
       "Alhamdulillah parsel haji Paket Barakah sangat membantu! Kami pulang dari tanah suci tidak perlu repot bawa bagasi berlebih, oleh-oleh sudah sampai di rumah sebelum kami tiba.",
     rating: 5,

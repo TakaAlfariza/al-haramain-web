@@ -3,10 +3,11 @@
  * Resizes images >1920px wide, converts to JPEG/WebP, ensures <10MB.
  */
 
-const MAX_WIDTH = 1920;
-const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
-const INITIAL_QUALITY = 0.85;
-const MIN_QUALITY = 0.3;
+const MAX_WIDTH = 1200;
+const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10MB input limit
+const TARGET_COMPRESSED_BYTES = 1.2 * 1024 * 1024; // 1.2MB target for super-fast network & database efficiency
+const INITIAL_QUALITY = 0.82;
+const MIN_QUALITY = 0.35;
 
 export interface CompressedImage {
   file: File;
@@ -55,7 +56,7 @@ export async function compressImage(file: File): Promise<CompressedImage> {
         let quality = INITIAL_QUALITY;
         let dataUrl = canvas.toDataURL("image/jpeg", quality);
 
-        while (dataUrl.length > MAX_SIZE_BYTES && quality > MIN_QUALITY) {
+        while (dataUrl.length > TARGET_COMPRESSED_BYTES * 1.33 && quality > MIN_QUALITY) {
           quality -= 0.1;
           dataUrl = canvas.toDataURL("image/jpeg", quality);
         }

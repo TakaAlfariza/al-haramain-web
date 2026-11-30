@@ -33,7 +33,7 @@ export default function AboutSection() {
   return (
     <section id="tentang" className="py-20 px-4 md:px-8 bg-[#F6F0E6]">
       <div className="max-w-6xl mx-auto">
-        
+
         {/* Story & Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-center mb-16">
           <div className="md:col-span-6 space-y-4">
@@ -44,7 +44,7 @@ export default function AboutSection() {
               Menghadirkan Keberkahan Tanah Suci ke Rumah Anda
             </h2>
             <p className="text-xs md:text-sm text-[#7A6A5A] leading-relaxed">
-              Al Haramain didirikan dengan dedikasi untuk memudahkan para jamaah haji, umrah, serta masyarakat luas dalam mendapatkan oleh-oleh khas Timur Tengah berkualitas premium tanpa kekhawatiran kelebihan bagasi pesawat atau keaslian produk.
+              Al Haramain didirikan dengan dedikasi untuk memudahkan mendapatkan oleh-oleh khas Timur Tengah berkualitas premium tanpa kekhawatiran kelebihan bagasi pesawat atau keaslian produk.
             </p>
             <p className="text-xs md:text-sm text-[#7A6A5A] leading-relaxed">
               Setiap kurma, kacang, hingga air zamzam kami kurasi dengan standar higienis tertinggi, menjamin kesegaran rasa dan keaslian yang berkah untuk dibagikan kepada keluarga dan tetangga tercinta.
@@ -55,7 +55,7 @@ export default function AboutSection() {
             <div className="bg-white p-5 rounded-2xl border border-[#DCCBB1] shadow-xs text-center">
               <span className="text-3xl font-bold text-[#B89A68] block mb-1">10+</span>
               <span className="text-xs text-[#554536] font-semibold">Tahun Pengalaman</span>
-              <p className="text-[10px] text-[#7A6A5A] mt-0.5">Melayani jamaah Indonesia</p>
+              <p className="text-[10px] text-[#7A6A5A] mt-0.5">Melayani Pembeli Se-Indonesia</p>
             </div>
             <div className="bg-white p-5 rounded-2xl border border-[#DCCBB1] shadow-xs text-center">
               <span className="text-3xl font-bold text-[#B89A68] block mb-1">5.000+</span>

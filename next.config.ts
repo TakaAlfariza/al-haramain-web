@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       allowedOrigins: ["*.trycloudflare.com", "trycloudflare.com", "localhost:3000"],
+      bodySizeLimit: "15mb",
     },
   },
   images: {

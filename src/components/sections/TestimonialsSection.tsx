@@ -34,7 +34,7 @@ export default function TestimonialsSection({
           Ulasan Pelanggan
         </span>
         <h2 className="text-2xl md:text-3xl font-bold text-[#554536]">
-          Kata Jamaah & Pelanggan Al Haramain
+          Kata Pelanggan Al Haramain
         </h2>
         <p className="text-xs md:text-sm text-[#7A6A5A] mt-1.5 max-w-xl mx-auto">
           Kepuasan dan keberkahan oleh-oleh tanah suci untuk menyambut sanak keluarga tercinta.
@@ -84,7 +84,7 @@ export default function TestimonialsSection({
                       {item.customerName}
                     </h4>
                     <span className="text-[10px] text-[#867362] block truncate">
-                      {item.location || "Jamaah Umrah / Haji"}
+                      {item.location || "Zabun"}
                     </span>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, ChevronRight, Home as HomeIcon, ArrowLeft, ChevronLeft } from "lucide-react";
@@ -9,6 +9,7 @@ import Footer from "@/components/layout/Footer";
 import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
 import ParcelDetailModal from "@/components/modals/ParcelDetailModal";
 import { Parcel } from "@/types";
+import { scrollToTop, useResetPageOnNavigation } from "@/lib/scrollUtils";
 
 interface ParcelExplorerViewProps {
   initialParcels: Parcel[];
@@ -21,6 +22,9 @@ export default function ParcelExplorerView({
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 9; // Requirement: Batasi hingga 9 parsel saja yang muncul per halaman
   const [selectedParcel, setSelectedParcel] = useState<Parcel | null>(null);
+
+  // Always reset to page 1 on route transition or returning from home
+  useResetPageOnNavigation(setCurrentPage);
 
   const activeParcels = initialParcels.filter((p) => p.isActive);
 
@@ -37,6 +41,15 @@ export default function ParcelExplorerView({
     (validPage - 1) * pageSize,
     validPage * pageSize
   );
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    scrollToTop();
+  };
+
+  useEffect(() => {
+    scrollToTop();
+  }, [currentPage]);
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
@@ -209,7 +222,7 @@ export default function ParcelExplorerView({
 
                 <div className="flex items-center gap-1.5">
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    onClick={() => handlePageChange(Math.max(1, validPage - 1))}
                     disabled={validPage === 1}
                     className="p-2 rounded-xl border border-[#DCCBB1] bg-[#F6F0E6]/50 text-[#554536] hover:bg-[#F6F0E6] disabled:opacity-40 disabled:cursor-not-allowed transition"
                     title="Halaman Sebelumnya"
@@ -223,7 +236,7 @@ export default function ParcelExplorerView({
                     return (
                       <button
                         key={pageNum}
-                        onClick={() => setCurrentPage(pageNum)}
+                        onClick={() => handlePageChange(pageNum)}
                         className={`w-8 h-8 rounded-xl font-bold text-xs transition ${
                           isCurrent
                             ? "bg-[#B89A68] text-white shadow-xs"
@@ -236,7 +249,7 @@ export default function ParcelExplorerView({
                   })}
 
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                    onClick={() => handlePageChange(Math.min(totalPages, validPage + 1))}
                     disabled={validPage === totalPages}
                     className="p-2 rounded-xl border border-[#DCCBB1] bg-[#F6F0E6]/50 text-[#554536] hover:bg-[#F6F0E6] disabled:opacity-40 disabled:cursor-not-allowed transition"
                     title="Halaman Berikutnya"

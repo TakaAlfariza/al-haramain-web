@@ -70,7 +70,7 @@ export default function ImageUploadField({
         {preview ? (
           <div className="flex items-start gap-3">
             <div className="w-20 h-20 rounded-lg overflow-hidden relative bg-[#F6F0E6] flex-shrink-0 border border-[#DCCBB1]/50">
-              <Image src={preview} alt="Preview" fill className="object-cover" />
+              <Image src={preview} alt="Preview" fill sizes="80px" className="object-cover" />
             </div>
             <div className="flex-1 min-w-0">
               {fileName && (

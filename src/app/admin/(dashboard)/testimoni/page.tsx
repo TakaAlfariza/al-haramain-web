@@ -48,7 +48,7 @@ export default function AdminTestimonialsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#554536]">Pengelolaan Testimoni</h1>
           <p className="text-xs text-[#7A6A5A] mt-0.5">
-            Kelola ulasan nyata dari jamaah dan pelanggan yang tampil di website.
+            Kelola ulasan nyata dari pelanggan yang tampil di website.
           </p>
         </div>
 

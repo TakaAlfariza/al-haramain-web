@@ -57,6 +57,16 @@ export default function ProductCatalog({
     ...resolvedPopularCats,
   ];
 
+  const handleCategoryClick = (catId: string) => {
+    setActiveCategory(catId);
+    if (typeof window !== "undefined") {
+      const sectionEl = document.getElementById("produk");
+      if (sectionEl) {
+        sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  };
+
   return (
     <section id="produk" className="py-20 px-4 md:px-8 bg-white/70 border-t border-b border-[#DCCBB1]/30">
       <div className="max-w-6xl mx-auto">
@@ -83,7 +93,7 @@ export default function ProductCatalog({
             return (
               <button
                 key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
+                onClick={() => handleCategoryClick(cat.id)}
                 className={`px-4 py-2 rounded-full font-semibold transition whitespace-nowrap ${
                   isTabActive
                     ? "bg-[#B89A68] text-white shadow-sm"

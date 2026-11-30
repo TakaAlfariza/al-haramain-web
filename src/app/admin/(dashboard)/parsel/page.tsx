@@ -6,6 +6,8 @@ import { Plus, Trash2, Edit2, Gift, Search, ChevronLeft, ChevronRight } from "lu
 import { getParcels, saveParcel, deleteParcel } from "@/lib/actions/parcels";
 import { formatRupiah } from "@/lib/formatters";
 import { Parcel } from "@/types";
+import ImageUploadField from "@/components/admin/ImageUploadField";
+import { scrollToTop, useResetPageOnNavigation } from "@/lib/scrollUtils";
 
 export default function AdminParcelsPage() {
   const [parcels, setParcels] = useState<Parcel[]>([]);
@@ -17,6 +19,18 @@ export default function AdminParcelsPage() {
   // Pagination State: Limit 9 paket parsel per halaman
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 9;
+
+  // Always reset to page 1 on route transition or returning from home
+  useResetPageOnNavigation(setCurrentPage);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    scrollToTop();
+  };
+
+  useEffect(() => {
+    scrollToTop();
+  }, [currentPage]);
 
   const loadData = async () => {
     const list = await getParcels();
@@ -145,6 +159,7 @@ export default function AdminParcelsPage() {
                       src={parcel.imageUrl}
                       alt={parcel.name}
                       fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       className="object-cover"
                     />
                     <span className="absolute top-2.5 left-2.5 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -229,7 +244,7 @@ export default function AdminParcelsPage() {
 
           <div className="flex items-center gap-1.5">
             <button
-              onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+              onClick={() => handlePageChange(Math.max(1, validPage - 1))}
               disabled={validPage === 1}
               className="p-1.5 rounded-lg border border-[#DCCBB1] bg-white text-[#554536] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
               title="Halaman Sebelumnya"
@@ -243,7 +258,7 @@ export default function AdminParcelsPage() {
               return (
                 <button
                   key={pageNum}
-                  onClick={() => setCurrentPage(pageNum)}
+                  onClick={() => handlePageChange(pageNum)}
                   className={`w-8 h-8 rounded-lg font-bold text-xs transition ${
                     isCurrent
                       ? "bg-[#B89A68] text-white shadow-xs"
@@ -256,7 +271,7 @@ export default function AdminParcelsPage() {
             })}
 
             <button
-              onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+              onClick={() => handlePageChange(Math.min(totalPages, validPage + 1))}
               disabled={validPage === totalPages}
               className="p-1.5 rounded-lg border border-[#DCCBB1] bg-white text-[#554536] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
               title="Halaman Berikutnya"
@@ -313,17 +328,12 @@ export default function AdminParcelsPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-[#554536] mb-1">URL Foto Parsel</label>
-                <input
-                  type="url"
-                  name="imageUrl"
-                  defaultValue={editingParcel?.imageUrl || ""}
-                  required
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-[#F6F0E6]/50 border border-[#DCCBB1] rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#B89A68]"
-                />
-              </div>
+              <ImageUploadField
+                name="imageUrl"
+                label="Foto Paket Parsel"
+                currentUrl={editingParcel?.imageUrl}
+                required
+              />
 
               <div>
                 <label className="block font-bold text-[#554536] mb-1">Deskripsi Singkat</label>

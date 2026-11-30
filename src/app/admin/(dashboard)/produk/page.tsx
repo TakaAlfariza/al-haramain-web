@@ -7,6 +7,7 @@ import { getProducts, getCategories, saveProduct, deleteProduct } from "@/lib/ac
 import { formatRupiah } from "@/lib/formatters";
 import { Product, Category } from "@/types";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import { scrollToTop, useResetPageOnNavigation } from "@/lib/scrollUtils";
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -19,6 +20,18 @@ export default function AdminProductsPage() {
   // Pagination State: Limit 10 produk per halaman
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
+
+  // Always reset to page 1 on route transition or returning from home
+  useResetPageOnNavigation(setCurrentPage);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    scrollToTop();
+  };
+
+  useEffect(() => {
+    scrollToTop();
+  }, [currentPage]);
 
   // Selected category in Add Modal
   const [modalCategoryId, setModalCategoryId] = useState("");
@@ -175,6 +188,7 @@ export default function AdminProductsPage() {
                             src={p.imageUrl}
                             alt={p.name}
                             fill
+                            sizes="48px"
                             className="object-cover"
                           />
                         </div>
@@ -243,7 +257,7 @@ export default function AdminProductsPage() {
 
             <div className="flex items-center gap-1.5">
               <button
-                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                onClick={() => handlePageChange(Math.max(1, validPage - 1))}
                 disabled={validPage === 1}
                 className="p-1.5 rounded-lg border border-[#DCCBB1] bg-white text-[#554536] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
                 title="Halaman Sebelumnya"
@@ -257,7 +271,7 @@ export default function AdminProductsPage() {
                 return (
                   <button
                     key={pageNum}
-                    onClick={() => setCurrentPage(pageNum)}
+                    onClick={() => handlePageChange(pageNum)}
                     className={`w-8 h-8 rounded-lg font-bold text-xs transition ${
                       isCurrent
                         ? "bg-[#B89A68] text-white shadow-xs"
@@ -270,7 +284,7 @@ export default function AdminProductsPage() {
               })}
 
               <button
-                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                onClick={() => handlePageChange(Math.min(totalPages, validPage + 1))}
                 disabled={validPage === totalPages}
                 className="p-1.5 rounded-lg border border-[#DCCBB1] bg-white text-[#554536] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
                 title="Halaman Berikutnya"

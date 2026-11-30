@@ -13,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { getAdminSession, logoutAdmin } from "@/lib/actions/auth";
+import AdminMobileNav from "@/components/admin/AdminMobileNav";
 
 export const instant = false;
 
@@ -106,18 +107,6 @@ export default async function AdminLayout({
 
         {/* Sidebar Footer */}
         <div className="pt-4 border-t border-[#F6F0E6] space-y-3">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center justify-between text-xs text-[#867362] hover:text-[#B89A68] px-3.5 py-2 rounded-xl bg-[#F6F0E6]/50 transition"
-          >
-            <span className="flex items-center gap-2">
-              <ExternalLink className="w-3.5 h-3.5" />
-              Lihat Web Publik
-            </span>
-            <span className="text-[10px] text-[#B89A68] font-bold">Live ↗</span>
-          </Link>
-
           <div className="px-3.5 py-2 text-xs bg-[#F6F0E6]/40 rounded-xl border border-[#DCCBB1]/40">
             <span className="text-[10px] text-[#867362] block">Masuk sebagai:</span>
             <span className="font-bold text-[#554536] truncate block">
@@ -143,19 +132,27 @@ export default async function AdminLayout({
       {/* Main Content Area */}
       <div className="flex-1 md:ml-64 flex flex-col min-h-screen">
         {/* Top Navbar */}
-        <header className="bg-white/80 backdrop-blur border-b border-[#DCCBB1] px-6 py-3.5 sticky top-0 z-20 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#554536] uppercase tracking-wider">
-              Admin Panel Al Haramain
-            </span>
-            {session?.isDemo && (
-              <span className="text-[10px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full border border-amber-300">
-                Mode Demo
+        <header className="bg-white/80 backdrop-blur border-b border-[#DCCBB1] px-4 md:px-6 py-3 sticky top-0 z-20 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            {/* Mobile Hamburger Toggle & Drawer Sidebar */}
+            <AdminMobileNav session={session} />
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#554536] uppercase tracking-wider hidden sm:inline">
+                Admin Panel Al Haramain
               </span>
-            )}
-            <span className="text-[10px] bg-[#F6F0E6] text-[#8C6F3F] font-bold px-2 py-0.5 rounded-full border border-[#DCCBB1]">
-              Role: {session?.role || "admin"}
-            </span>
+              <span className="text-xs font-bold text-[#554536] uppercase tracking-wider sm:hidden">
+                Al Haramain
+              </span>
+              {session?.isDemo && (
+                <span className="text-[9px] bg-amber-100 text-amber-800 font-semibold px-2 py-0.5 rounded-full border border-amber-300">
+                  Demo
+                </span>
+              )}
+              <span className="text-[9px] bg-[#F6F0E6] text-[#8C6F3F] font-bold px-2 py-0.5 rounded-full border border-[#DCCBB1]">
+                {session?.role || "admin"}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
@@ -165,7 +162,8 @@ export default async function AdminLayout({
               className="text-xs text-[#B89A68] font-semibold hover:underline flex items-center gap-1"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              Pratinjau Web
+              <span className="hidden sm:inline">Pratinjau Web</span>
+              <span className="sm:hidden">Web ↗</span>
             </Link>
           </div>
         </header>

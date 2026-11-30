@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Search, ChevronRight, Home as HomeIcon, MessageCircle, Filter, ArrowLeft, ChevronLeft } from "lucide-react";
@@ -10,6 +10,7 @@ import FloatingWhatsApp from "@/components/layout/FloatingWhatsApp";
 import { formatRupiah } from "@/lib/formatters";
 import { createWhatsAppUrl, getProductWhatsAppMessage } from "@/lib/whatsapp";
 import { Product, Category } from "@/types";
+import { scrollToTop, useResetPageOnNavigation } from "@/lib/scrollUtils";
 
 interface ProductExplorerViewProps {
   initialProducts: Product[];
@@ -24,6 +25,9 @@ export default function ProductExplorerView({
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 12; // Requirement: Batasi 12 produk saja yang muncul, jika lebih pindah ke page 2
+
+  // Always reset to page 1 on route transition or returning from home
+  useResetPageOnNavigation(setCurrentPage);
 
   const cleanCategories = categories.filter((c) => c.slug !== "all");
   const activeProducts = initialProducts.filter((p) => p.isActive);
@@ -51,9 +55,19 @@ export default function ProductExplorerView({
     validPage * pageSize
   );
 
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    scrollToTop();
+  };
+
+  useEffect(() => {
+    scrollToTop();
+  }, [currentPage]);
+
   const handleCategoryChange = (catId: string) => {
     setSelectedCategory(catId);
     setCurrentPage(1);
+    scrollToTop();
   };
 
   const handleSearchChange = (val: string) => {
@@ -308,7 +322,7 @@ export default function ProductExplorerView({
 
                 <div className="flex items-center gap-1.5">
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                    onClick={() => handlePageChange(Math.max(1, validPage - 1))}
                     disabled={validPage === 1}
                     className="p-2 rounded-xl border border-[#DCCBB1] bg-[#F6F0E6]/50 text-[#554536] hover:bg-[#F6F0E6] disabled:opacity-40 disabled:cursor-not-allowed transition"
                     title="Halaman Sebelumnya"
@@ -322,7 +336,7 @@ export default function ProductExplorerView({
                     return (
                       <button
                         key={pageNum}
-                        onClick={() => setCurrentPage(pageNum)}
+                        onClick={() => handlePageChange(pageNum)}
                         className={`w-8 h-8 rounded-xl font-bold text-xs transition ${
                           isCurrent
                             ? "bg-[#B89A68] text-white shadow-xs"
@@ -335,7 +349,7 @@ export default function ProductExplorerView({
                   })}
 
                   <button
-                    onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                    onClick={() => handlePageChange(Math.min(totalPages, validPage + 1))}
                     disabled={validPage === totalPages}
                     className="p-2 rounded-xl border border-[#DCCBB1] bg-[#F6F0E6]/50 text-[#554536] hover:bg-[#F6F0E6] disabled:opacity-40 disabled:cursor-not-allowed transition"
                     title="Halaman Berikutnya"

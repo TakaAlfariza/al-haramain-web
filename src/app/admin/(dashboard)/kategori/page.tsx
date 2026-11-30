@@ -1,16 +1,34 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Plus, Trash2, Edit2, Star } from "lucide-react";
+import { Plus, Trash2, Edit2, Star, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { getCategories, saveCategory, deleteCategory } from "@/lib/actions/products";
 import { Category } from "@/types";
+import { scrollToTop, useResetPageOnNavigation } from "@/lib/scrollUtils";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [defaultNextCode, setDefaultNextCode] = useState("001");
   const [loading, setLoading] = useState(false);
+
+  // Pagination State: Limit 10 kategori per halaman
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 10;
+
+  // Always reset to page 1 on route transition or returning from home
+  useResetPageOnNavigation(setCurrentPage);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    scrollToTop();
+  };
+
+  useEffect(() => {
+    scrollToTop();
+  }, [currentPage]);
 
   const loadData = async () => {
     const list = await getCategories();
@@ -88,6 +106,23 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  // Filtered categories by search
+  const filtered = categories.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.slug.toLowerCase().includes(search.toLowerCase()) ||
+      (c.description && c.description.toLowerCase().includes(search.toLowerCase())) ||
+      (c.code && c.code.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  // Pagination calculation: 10 items per page
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const validPage = Math.min(currentPage, totalPages);
+  const paginatedCategories = filtered.slice(
+    (validPage - 1) * pageSize,
+    validPage * pageSize
+  );
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* Page Header */}
@@ -110,6 +145,32 @@ export default function AdminCategoriesPage() {
         </button>
       </div>
 
+      {/* Filter / Search Bar */}
+      <div className="bg-white p-4 rounded-2xl border border-[#DCCBB1] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="w-4 h-4 text-[#867362] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+            placeholder="Cari nama, kode, atau slug kategori..."
+            className="w-full bg-[#F6F0E6]/50 border border-[#DCCBB1] rounded-xl pl-9 pr-4 py-2 text-xs text-[#554536] placeholder-[#867362]/60 focus:outline-none focus:border-[#B89A68]"
+          />
+        </div>
+        <div className="text-xs text-[#867362] flex items-center gap-3">
+          <span>
+            Total: <strong>{filtered.length}</strong> kategori
+          </span>
+          <span>•</span>
+          <span>
+            Halaman <strong>{validPage}</strong> dari <strong>{totalPages}</strong>
+          </span>
+        </div>
+      </div>
+
       {/* Categories Table */}
       <div className="bg-white rounded-2xl border border-[#DCCBB1] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
@@ -126,73 +187,130 @@ export default function AdminCategoriesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F6F0E6]">
-              {categories.map((c, idx) => {
-                const isLocked = !c.isPopular && popularCount >= 4;
-                return (
-                  <tr key={c.id} className="hover:bg-[#F6F0E6]/30 transition">
-                    <td className="py-3 px-4 text-center font-bold text-[#867362]">
-                      {idx + 1}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="font-mono bg-[#B89A68]/15 text-[#8C6F3F] font-bold px-2.5 py-1 rounded-lg border border-[#B89A68]/30">
-                        {c.code || String(idx + 1).padStart(3, "0")}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 font-bold text-[#554536]">{c.name}</td>
-                    <td className="py-3 px-4 font-mono text-[#867362]">{c.slug}</td>
-                    <td className="py-3 px-4 text-[#7A6A5A] max-w-xs truncate">
-                      {c.description || "-"}
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePopular(c)}
-                        disabled={isLocked}
-                        className={`p-1.5 rounded-lg transition inline-flex items-center gap-1 text-xs font-semibold ${
-                          c.isPopular
-                            ? "bg-amber-100 text-amber-800 border border-amber-300"
-                            : isLocked
-                            ? "opacity-30 cursor-not-allowed text-stone-400"
-                            : "bg-[#F6F0E6] text-[#7A6A5A] hover:bg-amber-50 hover:text-amber-700"
-                        }`}
-                        title={
-                          c.isPopular
-                            ? "Kategori Populer (Tampil di Beranda). Klik untuk membatalkan."
-                            : isLocked
-                            ? "Batas maksimal 4 kategori populer telah tercapai."
-                            : "Jadikan Kategori Populer"
-                        }
-                      >
-                        <Star
-                          className={`w-3.5 h-3.5 ${
-                            c.isPopular ? "text-amber-600 fill-amber-500" : "text-stone-400"
+              {paginatedCategories.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-[#7A6A5A]">
+                    Tidak ada kategori yang cocok dengan pencarian Anda.
+                  </td>
+                </tr>
+              ) : (
+                paginatedCategories.map((c, idx) => {
+                  const rowNumber = (validPage - 1) * pageSize + idx + 1;
+                  const isLocked = !c.isPopular && popularCount >= 4;
+                  return (
+                    <tr key={c.id} className="hover:bg-[#F6F0E6]/30 transition">
+                      <td className="py-3 px-4 text-center font-bold text-[#867362]">
+                        {rowNumber}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="font-mono bg-[#B89A68]/15 text-[#8C6F3F] font-bold px-2.5 py-1 rounded-lg border border-[#B89A68]/30">
+                          {c.code || String(rowNumber).padStart(3, "0")}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-bold text-[#554536]">{c.name}</td>
+                      <td className="py-3 px-4 font-mono text-[#867362]">{c.slug}</td>
+                      <td className="py-3 px-4 text-[#7A6A5A] max-w-xs truncate">
+                        {c.description || "-"}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePopular(c)}
+                          disabled={isLocked}
+                          className={`p-1.5 rounded-lg transition inline-flex items-center gap-1 text-xs font-semibold ${
+                            c.isPopular
+                              ? "bg-amber-100 text-amber-800 border border-amber-300"
+                              : isLocked
+                              ? "opacity-30 cursor-not-allowed text-stone-400"
+                              : "bg-[#F6F0E6] text-[#7A6A5A] hover:bg-amber-50 hover:text-amber-700"
                           }`}
-                        />
-                        <span>{c.isPopular ? "Aktif" : "Bukan"}</span>
-                      </button>
-                    </td>
-                    <td className="py-3 px-4 text-right space-x-2">
-                      <button
-                        onClick={() => handleOpenEdit(c)}
-                        className="p-1.5 text-[#B89A68] hover:bg-[#F6F0E6] rounded-lg transition"
-                        title="Edit Kategori"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(c.id)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition"
-                        title="Hapus Kategori"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
+                          title={
+                            c.isPopular
+                              ? "Kategori Populer (Tampil di Beranda). Klik untuk membatalkan."
+                              : isLocked
+                              ? "Batas maksimal 4 kategori populer telah tercapai."
+                              : "Jadikan Kategori Populer"
+                          }
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 ${
+                              c.isPopular ? "text-amber-600 fill-amber-500" : "text-stone-400"
+                            }`}
+                          />
+                          <span>{c.isPopular ? "Aktif" : "Bukan"}</span>
+                        </button>
+                      </td>
+                      <td className="py-3 px-4 text-right space-x-2">
+                        <button
+                          onClick={() => handleOpenEdit(c)}
+                          className="p-1.5 text-[#B89A68] hover:bg-[#F6F0E6] rounded-lg transition"
+                          title="Edit Kategori"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(c.id)}
+                          className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition"
+                          title="Hapus Kategori"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Navigation Bar */}
+        {totalPages > 1 && (
+          <div className="p-4 bg-[#F6F0E6]/50 border-t border-[#DCCBB1] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <span className="text-[#867362]">
+              Menampilkan {(validPage - 1) * pageSize + 1} -{" "}
+              {Math.min(validPage * pageSize, filtered.length)} dari {filtered.length} kategori
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => handlePageChange(Math.max(1, validPage - 1))}
+                disabled={validPage === 1}
+                className="p-1.5 rounded-lg border border-[#DCCBB1] bg-white text-[#554536] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                title="Halaman Sebelumnya"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+
+              {[...Array(totalPages)].map((_, i) => {
+                const pageNum = i + 1;
+                const isCurrent = pageNum === validPage;
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => handlePageChange(pageNum)}
+                    className={`w-8 h-8 rounded-lg font-bold text-xs transition ${
+                      isCurrent
+                        ? "bg-[#B89A68] text-white shadow-xs"
+                        : "bg-white border border-[#DCCBB1] text-[#554536] hover:bg-stone-50"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
+
+              <button
+                onClick={() => handlePageChange(Math.min(totalPages, validPage + 1))}
+                disabled={validPage === totalPages}
+                className="p-1.5 rounded-lg border border-[#DCCBB1] bg-white text-[#554536] hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                title="Halaman Berikutnya"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Add / Edit Category Modal (Tanpa upload foto) */}
